@@ -1,9 +1,10 @@
 import React, { useState, useRef } from 'react';
 import { 
   X, Camera, Plus, Trash2, Save, Download, RotateCcw, 
-  User, Code, FolderGit2, Check, Lock, LogOut 
+  User, Code, FolderGit2, Check, AlertCircle, Lock, LogOut, Loader2 
 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import { processUploadedPhoto } from '../utils/imageUpload';
 
 export default function AdminModal({ isOpen, onClose }) {
   const { 
@@ -14,6 +15,7 @@ export default function AdminModal({ isOpen, onClose }) {
     changePassword,
     updateProfile, 
     updatePhoto, 
+    resetPhoto,
     addSkill, 
     removeSkill, 
     addProject, 
@@ -24,6 +26,7 @@ export default function AdminModal({ isOpen, onClose }) {
 
   const [activeTab, setActiveTab] = useState('profile');
   const [feedback, setFeedback] = useState(null);
+  const [photoProcessing, setPhotoProcessing] = useState(null);
   
   // Formulaire Profil
   const [profileForm, setProfileForm] = useState({
@@ -67,24 +70,30 @@ export default function AdminModal({ isOpen, onClose }) {
     setTimeout(() => setFeedback(null), 3500);
   };
 
-  const handlePhotoUpload = (e) => {
+  const handlePhotoUpload = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!file.type.startsWith('image/')) {
-      alert("Veuillez sélectionner un fichier image valide (JPG, PNG, WebP).");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result;
-      if (dataUrl) {
-        updatePhoto(dataUrl);
-        showFeedback("Photo de profil mise à jour avec succès !");
+    try {
+      setPhotoProcessing('Préparation de la photo...');
+      const dataUrl = await processUploadedPhoto(file, (msg) => setPhotoProcessing(msg));
+      const result = updatePhoto(dataUrl);
+      if (result && result.success === false) {
+        showFeedback(result.message, true);
+        return;
       }
-    };
-    reader.readAsDataURL(file);
+      showFeedback('Photo de profil mise à jour.');
+    } catch (err) {
+      console.error('Erreur import photo :', err);
+      showFeedback(
+        err?.message ||
+          "Impossible de lire cette photo. Essayez un fichier JPG, PNG, WebP ou HEIC.",
+        true
+      );
+    } finally {
+      setPhotoProcessing(null);
+      if (e.target) e.target.value = '';
+    }
   };
 
   const handleSaveProfile = (e) => {
@@ -170,14 +179,11 @@ export default function AdminModal({ isOpen, onClose }) {
         {/* En-tête */}
         <div className="px-6 py-4 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-gray-50/60 dark:bg-gray-800/50">
           <div>
-            <h2 className="text-base font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <span>Espace Administrateur Sécurisé</span>
-              <span className="text-[11px] px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 font-semibold">
-                Session active
-              </span>
+            <h2 className="text-base font-bold text-gray-900 dark:text-white">
+              Administration du portfolio
             </h2>
             <p className="text-xs text-gray-500 dark:text-gray-400">
-              Vous êtes le seul à pouvoir modifier ces informations.
+              Modifications enregistrées dans ce navigateur.
             </p>
           </div>
           
@@ -209,7 +215,11 @@ export default function AdminModal({ isOpen, onClose }) {
               ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
               : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
           }`}>
-            <Check className="w-4 h-4 shrink-0" />
+            {feedback.isError ? (
+              <AlertCircle className="w-4 h-4 shrink-0" />
+            ) : (
+              <Check className="w-4 h-4 shrink-0" />
+            )}
             <span>{feedback.msg}</span>
           </div>
         )}
@@ -221,7 +231,7 @@ export default function AdminModal({ isOpen, onClose }) {
             onClick={() => setActiveTab('profile')}
             className={`pb-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all ${
               activeTab === 'profile'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-[#2A82C9] text-[#56B4F5]'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
             }`}
           >
@@ -234,7 +244,7 @@ export default function AdminModal({ isOpen, onClose }) {
             onClick={() => setActiveTab('skills')}
             className={`pb-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all ${
               activeTab === 'skills'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-[#2A82C9] text-[#56B4F5]'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
             }`}
           >
@@ -247,7 +257,7 @@ export default function AdminModal({ isOpen, onClose }) {
             onClick={() => setActiveTab('projects')}
             className={`pb-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all ${
               activeTab === 'projects'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-[#2A82C9] text-[#56B4F5]'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
             }`}
           >
@@ -260,7 +270,7 @@ export default function AdminModal({ isOpen, onClose }) {
             onClick={() => setActiveTab('security')}
             className={`pb-3 px-4 text-xs font-semibold flex items-center gap-2 border-b-2 whitespace-nowrap transition-all ${
               activeTab === 'security'
-                ? 'border-blue-600 text-blue-600 dark:text-blue-400'
+                ? 'border-[#2A82C9] text-[#56B4F5]'
                 : 'border-transparent text-gray-500 hover:text-gray-700 dark:hover:text-gray-300'
             }`}
           >
@@ -290,7 +300,7 @@ export default function AdminModal({ isOpen, onClose }) {
                     Votre Photo de Profil
                   </h3>
                   <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed">
-                    Sélectionnez une photo depuis votre appareil pour l'appliquer immédiatement sur votre portfolio.
+                    Sélectionnez une photo depuis votre appareil (JPG, PNG, WebP, AVIF et photos iPhone HEIC/HEIF automatiquement converties).
                   </p>
                   
                   <div className="flex flex-wrap gap-2 justify-center sm:justify-start">
@@ -298,17 +308,41 @@ export default function AdminModal({ isOpen, onClose }) {
                       type="file"
                       ref={fileInputRef}
                       onChange={handlePhotoUpload}
-                      accept="image/*"
+                      accept="image/*,.heic,.heif,.HEIC,.HEIF"
                       className="hidden"
                     />
                     <button
                       type="button"
+                      disabled={Boolean(photoProcessing)}
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition-colors shadow-sm"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#2A82C9] hover:bg-[#3898EC] disabled:opacity-60 transition-colors shadow-sm"
                     >
-                      <Camera className="w-3.5 h-3.5" />
-                      <span>Choisir une photo sur mon appareil</span>
+                      {photoProcessing ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          <span>{photoProcessing}</span>
+                        </>
+                      ) : (
+                        <>
+                          <Camera className="w-3.5 h-3.5" />
+                          <span>Choisir une photo</span>
+                        </>
+                      )}
                     </button>
+
+                    {profile.photo?.src?.startsWith('data:image/') && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          resetPhoto();
+                          showFeedback('Photo personnalisée retirée.');
+                        }}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-gray-700 dark:text-gray-200 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Retirer la photo</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

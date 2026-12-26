@@ -1,30 +1,22 @@
 /**
  * PROJETS RÉALISÉS
  * =================
- * Strictement aucun projet fictif n'est créé.
- * Pour ajouter un projet, il vous suffit de décommenter la structure ci-dessous
- * et de renseigner vos projets réels.
- * 
- * Format type :
- * {
- *   id: "mon-projet",
- *   title: "Titre du projet",
- *   description: "Courte description claire du projet.",
- *   technologies: ["Java", "Spring Boot", "PostgreSQL"],
- *   githubUrl: "https://github.com/...", // Laisser vide ("") ou omettre si non public
- *   demoUrl: "https://..."               // Laisser vide ("") ou omettre si pas de démo en ligne
- * }
+ * Projets réels d'Abdoul Fatao Savadogo.
+ * Pour ajouter un dépôt GitHub dès sa publication, renseignez `githubUrl`
+ * (ou ajoutez un nouvel objet dans ce tableau).
  */
 
 export const projectsData = [
-  /*
   {
-    id: "projet-1",
-    title: "Nom de votre projet",
-    description: "Description concise des fonctionnalités et des objectifs du projet.",
-    technologies: ["Java", "Spring Boot", "PostgreSQL"],
+    id: "assoue",
+    title: "Assoué",
+    category: "Application Full Stack",
+    period: "2025 – 2026",
+    description:
+      "Plateforme web dédiée à la vente et à la gestion de produits recyclés. Architecture découplée combinant une interface Angular, des APIs REST Java / Spring Boot, une base PostgreSQL et une collection de tests validée sous Postman.",
+    technologies: ["Angular", "Java", "Spring Boot", "PostgreSQL", "Postman"],
+    image: "/images/domain-dev.jpg",
     githubUrl: "",
-    demoUrl: ""
-  }
-  */
+    demoUrl: "",
+  },
 ];

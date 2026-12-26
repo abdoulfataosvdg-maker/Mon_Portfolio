@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Mail, Send, Github, Linkedin, CheckCircle, AlertCircle, ExternalLink, FileDown, Copy, Loader2 } from 'lucide-react';
+import { Check, Copy, CheckCircle2, AlertCircle, Loader2 } from 'lucide-react';
 import { usePortfolio } from '../context/PortfolioContext';
+import MotionBlock from './MotionBlock';
 
 export default function Contact() {
   const { profile } = usePortfolio();
@@ -10,7 +11,6 @@ export default function Contact() {
     email: '',
     message: '',
   });
-
   const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState({
     submitting: false,
@@ -33,7 +33,6 @@ export default function Contact() {
     e.preventDefault();
     setStatus({ submitting: true, submitted: false, error: null });
 
-    // Utilisation du token sécurisé FormSubmit pour ne pas exposer l'adresse email en clair
     const tokenOrEmail = profile.contact.formSubmitToken || profile.contact.email;
     const endpoint = `https://formsubmit.co/ajax/${tokenOrEmail}`;
 
@@ -42,210 +41,168 @@ export default function Contact() {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'Accept': 'application/json',
+          Accept: 'application/json',
         },
         body: JSON.stringify({
           name: formData.name,
           email: formData.email,
           message: formData.message,
           _subject: `Nouveau message de ${formData.name} depuis votre Portfolio`,
-          _template: "table",
-          _captcha: "false"
+          _template: 'table',
+          _captcha: 'false',
         }),
       });
 
       const data = await response.json();
 
-      if (response.ok && (data.success === "true" || data.success === true)) {
+      if (response.ok && (data.success === 'true' || data.success === true)) {
         setStatus({ submitting: false, submitted: true, error: null });
         setFormData({ name: '', email: '', message: '' });
       } else {
-        const errorMsg = data.message || "Erreur de transmission.";
-        if (errorMsg.toLowerCase().includes("activate")) {
-          throw new Error("Activation requise : cliquez sur le lien 'ACTIVATE FORM' reçu dans votre boîte Gmail pour autoriser l'envoi.");
+        const errorMsg = data.message || 'Erreur de transmission.';
+        if (errorMsg.toLowerCase().includes('activate')) {
+          throw new Error(
+            "Activation requise : cliquez sur le lien 'ACTIVATE FORM' reçu dans votre boîte Gmail pour autoriser l'envoi."
+          );
         }
         throw new Error(errorMsg);
       }
     } catch (err) {
-      console.error("Erreur lors de l'envoi :", err);
       setStatus({
         submitting: false,
         submitted: false,
-        error: err.message || "Une erreur est survenue. Veuillez vérifier votre connexion ou m'écrire directement par email.",
+        error:
+          err.message ||
+          "Une erreur est survenue. Veuillez vérifier votre connexion ou m'écrire directement par email.",
       });
     }
   };
 
   return (
-    <section id="contact" className="py-16 md:py-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* En-tête */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
-            Échange & Opportunités
-          </h2>
-          <p className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Me Contacter
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-            Une question, une proposition de stage ou un projet ? Je suis à votre écoute.
-          </p>
-        </div>
+    <section
+      id="contact"
+      className="py-20 sm:py-28 bg-[#0A0F16] border-t border-[#56B4F5]/14"
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          <MotionBlock className="lg:col-span-5">
+            <h2 className="font-display font-extrabold text-white tracking-[-0.025em] text-3xl sm:text-4xl lg:text-[2.7rem] leading-[1.08]">
+              Discutons d&apos;un stage ou d&apos;une collaboration.
+            </h2>
+            <div className="w-20 h-[2px] bg-[#2A82C9] mt-4" />
+            <p className="text-sm sm:text-base text-[#9DB3C9] mt-5 leading-relaxed">
+              Disponible pour échanger par email, téléphone ou sur LinkedIn au sujet de projets web,
+              réseaux ou cybersécurité.
+            </p>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-          
-          {/* Informations et Coordonnées Directes */}
-          <div className="lg:col-span-5 space-y-6">
-            
-            <div className="p-6 rounded-2xl bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border shadow-sm">
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">
-                Coordonnées Directes
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
-                Vous pouvez me joindre directement par email ou sur mes réseaux professionnels.
-              </p>
-
-              <div className="space-y-4">
-                {/* Email direct avec bouton de copie */}
-                <div className="p-4 rounded-xl border border-gray-200 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-800/40 flex items-center justify-between gap-3">
-                  <div className="flex items-center gap-3 overflow-hidden">
-                    <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950 text-blue-600 dark:text-blue-400 shrink-0">
-                      <Mail className="w-4 h-4" />
-                    </div>
-                    <div className="overflow-hidden">
-                      <p className="text-[11px] text-gray-400">Email professionnel</p>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">
-                        {profile.contact.email}
-                      </p>
-                    </div>
-                  </div>
-                  
-                  <button
-                    type="button"
-                    onClick={handleCopyEmail}
-                    title="Copier l'adresse email"
-                    className="p-2 rounded-lg border border-gray-200 dark:border-gray-700 text-gray-500 hover:text-blue-600 dark:hover:text-blue-400 hover:bg-white dark:hover:bg-gray-800 transition-colors shrink-0"
-                  >
-                    <Copy className="w-4 h-4" />
-                  </button>
+            <dl className="mt-10 divide-y divide-[#56B4F5]/16 border-t border-b border-[#56B4F5]/16 text-sm">
+              <div className="py-4 flex items-center justify-between gap-4">
+                <div className="overflow-hidden">
+                  <dt className="text-xs uppercase tracking-wider text-[#7F9AB5] mb-0.5">Email</dt>
+                  <dd className="font-medium text-white truncate">
+                    <a
+                      href={`mailto:${profile.contact.email}`}
+                      className="hover:text-[#56B4F5] transition-colors"
+                    >
+                      {profile.contact.email}
+                    </a>
+                  </dd>
                 </div>
-
-                {copied && (
-                  <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium px-1">
-                    ✓ Adresse email copiée dans le presse-papier !
-                  </p>
-                )}
-
-                {/* GitHub */}
-                <a
-                  href={profile.contact.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-blue-500/50 bg-gray-50/50 dark:bg-gray-800/40 transition-colors group"
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  aria-label="Copier l'adresse email"
+                  className="px-3 py-1.5 rounded-md text-xs font-medium text-[#CBD6E2] border border-[#56B4F5]/30 hover:border-[#2A82C9] hover:text-white transition-colors inline-flex items-center gap-1.5 shrink-0"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-gray-900 text-white dark:bg-gray-700">
-                      <Github className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                        Profil GitHub
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Consulter mes dépôts de code
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
-                </a>
+                  {copied ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-[#56B4F5]" />
+                      <span>Copié</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copier</span>
+                    </>
+                  )}
+                </button>
+              </div>
 
-                {/* LinkedIn */}
+              {profile.contact.phone && (
+                <div className="py-4">
+                  <dt className="text-xs uppercase tracking-wider text-[#7F9AB5] mb-0.5">
+                    Téléphone
+                  </dt>
+                  <dd className="font-medium text-white">
+                    <a
+                      href={`tel:${profile.contact.phone.replace(/\s+/g, '')}`}
+                      className="hover:text-[#56B4F5] transition-colors"
+                    >
+                      {profile.contact.phone}
+                    </a>
+                  </dd>
+                </div>
+              )}
+
+              {profile.contact.location && (
+                <div className="py-4">
+                  <dt className="text-xs uppercase tracking-wider text-[#7F9AB5] mb-0.5">
+                    Localisation
+                  </dt>
+                  <dd className="font-medium text-white">
+                    {profile.contact.location}, Burkina Faso
+                  </dd>
+                </div>
+              )}
+
+              <div className="py-4 flex flex-wrap items-center gap-6">
                 <a
                   href={profile.contact.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-3.5 rounded-xl border border-gray-200 dark:border-gray-800 hover:border-blue-500/50 bg-gray-50/50 dark:bg-gray-800/40 transition-colors group"
+                  className="font-medium text-white hover:text-[#56B4F5] underline underline-offset-4 decoration-[#56B4F5]/35 hover:decoration-[#56B4F5] transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-600 text-white">
-                      <Linkedin className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                        Profil LinkedIn
-                      </p>
-                      <p className="text-xs text-gray-400">
-                        Réseau et parcours professionnel
-                      </p>
-                    </div>
-                  </div>
-                  <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-blue-500 transition-colors" />
+                  LinkedIn
                 </a>
-
-                {/* CV Téléchargeable */}
+                <a
+                  href={profile.contact.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-white hover:text-[#56B4F5] underline underline-offset-4 decoration-[#56B4F5]/35 hover:decoration-[#56B4F5] transition-colors"
+                >
+                  GitHub
+                </a>
                 <a
                   href={profile.contact.cvPath}
                   download="CV_Abdoul_Fatao_Savadogo.pdf"
-                  className="flex items-center justify-between p-3.5 rounded-xl border border-blue-200 dark:border-blue-900/60 bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-100/50 dark:hover:bg-blue-950/40 transition-colors group"
+                  className="font-medium text-[#56B4F5] hover:text-white underline underline-offset-4 decoration-[#56B4F5]/55 hover:decoration-white transition-colors"
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="p-2 rounded-lg bg-blue-600 text-white">
-                      <FileDown className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                        Curriculum Vitae
-                      </p>
-                      <p className="text-xs text-blue-600 dark:text-blue-400">
-                        Télécharger en format PDF
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-semibold text-blue-600 dark:text-blue-400 px-2.5 py-1 rounded bg-blue-100 dark:bg-blue-900/40">
-                    PDF
-                  </span>
+                  Télécharger le CV (PDF)
                 </a>
               </div>
-            </div>
+            </dl>
+          </MotionBlock>
 
-          </div>
-
-          {/* Formulaire d'envoi direct de message */}
-          <div className="lg:col-span-7">
-            <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border shadow-sm">
-              <h3 className="font-bold text-lg text-gray-900 dark:text-white mb-2">
-                Envoyer un message directement
-              </h3>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mb-6">
-                Remplissez ce formulaire : votre message me sera transmis directement par email.
-              </p>
-
-              {/* Message de succès */}
+          <MotionBlock delay={100} className="lg:col-span-7 lg:pl-6">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {status.submitted && (
-                <div className="p-4 rounded-xl mb-6 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 flex items-center gap-3 text-xs animate-in fade-in duration-200">
-                  <CheckCircle className="w-5 h-5 text-emerald-600 shrink-0" />
-                  <div>
-                    <span className="font-bold">Message envoyé avec succès !</span>
-                    <p className="text-emerald-700 dark:text-emerald-300 mt-0.5">
-                      Merci pour votre message, je vous répondrai dans les meilleurs délais.
-                    </p>
-                  </div>
+                <div className="p-4 rounded-md bg-[#11221B] border border-emerald-500/35 text-emerald-200 flex items-start gap-3 text-sm">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+                  <p>Merci, votre message a été envoyé. Je vous répondrai dès que possible.</p>
                 </div>
               )}
 
-              {/* Message d'erreur */}
               {status.error && (
-                <div className="p-4 rounded-xl mb-6 bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 flex items-center gap-3 text-xs">
-                  <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />
+                <div className="p-4 rounded-md bg-[#241517] border border-rose-500/35 text-rose-200 flex items-start gap-3 text-sm">
+                  <AlertCircle className="w-5 h-5 text-rose-400 shrink-0 mt-0.5" />
                   <span>{status.error}</span>
                 </div>
               )}
 
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <div>
-                  <label htmlFor="name" className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Votre nom complet
+                  <label htmlFor="name" className="block text-xs font-medium text-[#A9BACB] mb-2">
+                    Nom complet
                   </label>
                   <input
                     type="text"
@@ -254,14 +211,14 @@ export default function Contact() {
                     required
                     value={formData.name}
                     onChange={handleChange}
-                    placeholder="Ex: Jean Dupont"
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    placeholder="Ex: Moussa Diallo"
+                    className="w-full px-4 py-3 rounded-md bg-[#0F1824] border border-[#56B4F5]/22 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#2A82C9] transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="email" className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Votre adresse email
+                  <label htmlFor="email" className="block text-xs font-medium text-[#A9BACB] mb-2">
+                    Adresse email
                   </label>
                   <input
                     type="email"
@@ -270,51 +227,45 @@ export default function Contact() {
                     required
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="nom@exemple.com"
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"
+                    placeholder="nom@entreprise.com"
+                    className="w-full px-4 py-3 rounded-md bg-[#0F1824] border border-[#56B4F5]/22 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#2A82C9] transition-colors"
                   />
                 </div>
+              </div>
 
-                <div>
-                  <label htmlFor="message" className="block text-xs font-semibold text-gray-700 dark:text-gray-300 mb-1">
-                    Votre message
-                  </label>
-                  <textarea
-                    id="message"
-                    name="message"
-                    rows={4}
-                    required
-                    value={formData.message}
-                    onChange={handleChange}
-                    placeholder="Détaillez ici l'objet de votre prise de contact..."
-                    className="w-full px-4 py-2.5 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800/80 text-gray-900 dark:text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm resize-none"
-                  />
-                </div>
+              <div>
+                <label htmlFor="message" className="block text-xs font-medium text-[#A9BACB] mb-2">
+                  Votre message
+                </label>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows={6}
+                  required
+                  value={formData.message}
+                  onChange={handleChange}
+                  placeholder="Décrivez votre besoin, le poste ou le projet concerné..."
+                  className="w-full px-4 py-3 rounded-md bg-[#0F1824] border border-[#56B4F5]/22 text-white placeholder-white/30 text-sm focus:outline-none focus:border-[#2A82C9] transition-colors resize-y"
+                />
+              </div>
 
-                <button
-                  type="submit"
-                  disabled={status.submitting}
-                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50 transition-all shadow-md active:scale-[0.99]"
-                >
-                  {status.submitting ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                      <span>Transmission en cours...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Send className="w-4 h-4" />
-                      <span>Envoyer mon message</span>
-                    </>
-                  )}
-                </button>
-              </form>
-
-            </div>
-          </div>
-
+              <button
+                type="submit"
+                disabled={status.submitting}
+                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-md font-display font-semibold text-sm bg-[#2A82C9] text-white hover:bg-[#3898EC] active:scale-[0.98] disabled:opacity-60 transition-all w-full sm:w-auto"
+              >
+                {status.submitting ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin" />
+                    <span>Envoi en cours...</span>
+                  </>
+                ) : (
+                  <span>Envoyer le message</span>
+                )}
+              </button>
+            </form>
+          </MotionBlock>
         </div>
-
       </div>
     </section>
   );

@@ -1,13 +1,7 @@
 /**
  * COMPÉTENCES TECHNIQUES ÉVOLUTIVES
  * ==================================
- * Organisées de manière modulaire pour vous permettre d'ajouter très simplement
- * de nouvelles compétences dès que vous les apprenez.
- * 
- * POUR AJOUTER UNE NOUVELLE COMPÉTENCE :
- * --------------------------------------
- * Ajoutez simplement une ligne dans la catégorie correspondante :
- * { name: "Nom de la technologie", description: "Courte précision (optionnelle)" },
+ * Mises à jour d'après le CV d'Abdoul Fatao Savadogo (IST L3 RSI & Orange Digital Center).
  */
 
 export const skillsData = [
@@ -18,75 +12,82 @@ export const skillsData = [
     description: "Conception d'interfaces web modernes, ergonomiques et responsives.",
     items: [
       {
+        name: "Angular",
+        description: "Développement d'applications web structurées (formation ODC & projet Assoué).",
+      },
+      {
         name: "React",
-        description: "Développement d'interfaces modulaires en composants réutilisables."
+        description: "Interfaces modulaires en composants réutilisables et dynamiques.",
       },
       {
         name: "JavaScript (ES6+)",
-        description: "Programmation côté client, manipulation du DOM et appels d'APIs asynchrones."
+        description: "Programmation côté client, manipulation du DOM et appels d'APIs asynchrones.",
       },
       {
         name: "HTML5 & CSS3",
-        description: "Structure sémantique, accessibilité web et stylisation adaptative."
+        description: "Structure sémantique, accessibilité web et design adaptatif.",
       },
       {
         name: "Tailwind CSS",
-        description: "Mise en page rapide, utilitaires modernes et design réactif mobile-first."
-      }
-    ]
+        description: "Mise en page moderne, fluide et responsive mobile-first.",
+      },
+    ],
   },
   {
     id: "backend",
     category: "Backend",
     iconName: "Server",
-    description: "Développement logique serveur, APIs sécurisées et gestion des bases de données.",
+    description: "Logique serveur, APIs REST sécurisées et gestion de bases de données.",
     items: [
       {
         name: "Java",
-        description: "Programmation orientée objet solide et applications d'entreprise."
+        description: "Programmation orientée objet et architectures applicatives robustes.",
       },
       {
         name: "Spring Boot",
-        description: "Développement d'APIs REST robustes, injection de dépendances et sécurité."
+        description: "Conception d'APIs REST performantes et sécurisées (ODC & Assoué).",
       },
       {
         name: "PostgreSQL",
-        description: "Gestion de base de données relationnelle, requêtes SQL et intégrité des données."
-      }
-    ]
+        description: "Modélisation relationnelle, requêtes SQL et intégrité des données.",
+      },
+    ],
   },
   {
     id: "tools",
     category: "Outils & Méthodes",
     iconName: "Wrench",
-    description: "Outils utilisés au quotidien pour le test, le versionnement et la collaboration.",
+    description: "Outils du quotidien pour le versionnement, les tests d'API et la bureautique.",
     items: [
       {
         name: "Git & GitHub",
-        description: "Gestion des versions de code, branches et collaboration."
+        description: "Gestion des versions de code, branches et collaboration.",
       },
       {
         name: "Postman",
-        description: "Test, débogage et validation des endpoints d'APIs REST."
-      }
-    ]
+        description: "Test, débogage et validation complète des endpoints d'APIs REST.",
+      },
+      {
+        name: "Suite Office",
+        description: "Rédaction de rapports techniques, présentations et suivi de projets.",
+      },
+    ],
   },
   {
     id: "network-security",
     category: "Réseaux & Cybersécurité",
     iconName: "Shield",
-    description: "Compétences issues de votre parcours Licence 2 RIT et de votre passion pour la sécurité.",
-    isUpcoming: false, // Vous pouvez désormais y ajouter librement vos outils et compétences au fur et à mesure
+    description: "Compétences issues de la Licence 3 RSI (IST) et spécialisation sécurité informatique.",
+    isUpcoming: false,
     items: [
       {
-        name: "Architecture des Réseaux & Protocoles",
-        description: "Étude et compréhension des protocoles TCP/IP, routage et modèle OSI (Licence 2 RIT)."
+        name: "Réseaux & Systèmes Informatiques",
+        description: "Protocoles TCP/IP, routage, modèle OSI et administration réseau (IST L3 RSI).",
       },
       {
-        name: "Fondamentaux de la Cybersécurité",
-        description: "Principes de protection des systèmes, veille sécurité et résilience applicative."
-      }
+        name: "Sécurité informatique",
+        description: "Protection des systèmes, bonnes pratiques de sécurité et résilience applicative.",
+      },
     ],
-    placeholderNote: "Vous pouvez ajouter ici de nouveaux outils (ex: Linux, Wireshark, Docker, Nmap...) au cours de votre formation."
-  }
+  },
 ];

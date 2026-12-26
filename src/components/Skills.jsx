@@ -1,110 +1,120 @@
-import React from 'react';
-import { Server, Wrench, Shield, Layout, CheckCircle2 } from 'lucide-react';
+import React, { useState } from 'react';
 import { usePortfolio } from '../context/PortfolioContext';
+import MotionBlock from './MotionBlock';
 
 export default function Skills() {
   const { skills } = usePortfolio();
+  const [activeCategory, setActiveCategory] = useState('all');
 
-  const getCategoryIcon = (category) => {
-    switch (category) {
-      case "Frontend":
-        return <Layout className="w-5 h-5 text-sky-500" />;
-      case "Backend":
-        return <Server className="w-5 h-5 text-blue-500" />;
-      case "Outils & Méthodes":
-      case "Outils":
-        return <Wrench className="w-5 h-5 text-emerald-500" />;
-      case "Réseaux & Cybersécurité":
-      case "Réseaux & Sécurité":
-        return <Shield className="w-5 h-5 text-indigo-500" />;
-      default:
-        return <Server className="w-5 h-5 text-blue-500" />;
-    }
-  };
+  const filteredSkills =
+    activeCategory === 'all'
+      ? skills
+      : skills.filter((group) => (group.id || group.category) === activeCategory);
 
   return (
-    <section id="skills" className="py-16 md:py-24">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-        
-        {/* En-tête */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <h2 className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2">
-            Expertise & Stack
-          </h2>
-          <p className="text-3xl font-bold tracking-tight text-gray-900 dark:text-white">
-            Compétences Techniques
-          </p>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-            Technologies maîtrisées et en apprentissage continu à l'Orange Digital Center et en Licence 2 RIT.
-          </p>
-        </div>
+    <section
+      id="skills"
+      className="py-20 sm:py-28 bg-[#0A0F16] border-t border-[#56B4F5]/14"
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8 lg:px-12">
+        <MotionBlock className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-10 sm:mb-12">
+          <div className="max-w-2xl">
+            <h2 className="font-display font-extrabold text-white tracking-[-0.025em] text-3xl sm:text-4xl lg:text-[2.7rem] leading-tight">
+              Compétences techniques
+            </h2>
+            <div className="w-20 h-[2px] bg-[#2A82C9] mt-3.5" />
+            <p className="text-sm sm:text-base text-[#9DB3C9] mt-4 leading-relaxed">
+              Technologies pratiquées au cours de ma formation à l&apos;Orange Digital Center, de ma
+              Licence 3 RSI à l&apos;IST et de mes projets personnels.
+            </p>
+          </div>
 
-        {/* Grille responsive 2x2 des catégories */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8 items-stretch">
-          {skills.map((categoryGroup) => {
-            const hasItems = categoryGroup.items && categoryGroup.items.length > 0;
+          <div
+            role="tablist"
+            aria-label="Filtrer les compétences par domaine"
+            className="flex flex-wrap gap-x-5 gap-y-2 border-b border-[#56B4F5]/18 pb-2"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeCategory === 'all'}
+              onClick={() => setActiveCategory('all')}
+              className={`relative pb-2 -mb-[9px] text-sm font-medium transition-colors whitespace-nowrap ${
+                activeCategory === 'all'
+                  ? 'text-white border-b-2 border-[#2A82C9]'
+                  : 'text-[#8DA6BE] hover:text-white'
+              }`}
+            >
+              Toutes
+            </button>
 
-            return (
-              <div
-                key={categoryGroup.id || categoryGroup.category}
-                className="flex flex-col p-6 sm:p-7 rounded-2xl border border-gray-200 dark:border-dark-border bg-white dark:bg-dark-card shadow-sm hover:border-blue-500/40 transition-all duration-200"
-              >
-                {/* En-tête de la catégorie */}
-                <div className="flex items-center justify-between gap-4 mb-3">
-                  <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-xl bg-gray-100 dark:bg-gray-800">
-                      {getCategoryIcon(categoryGroup.category)}
-                    </div>
-                    <div>
-                      <h3 className="font-bold text-lg text-gray-900 dark:text-white">
-                        {categoryGroup.category}
-                      </h3>
-                    </div>
-                  </div>
-                  
-                  <span className="text-xs font-medium px-2.5 py-1 rounded-full bg-blue-50 text-blue-600 dark:bg-blue-950/60 dark:text-blue-400 border border-blue-100 dark:border-blue-900/50">
-                    {categoryGroup.items.length} {categoryGroup.items.length > 1 ? "compétences" : "compétence"}
-                  </span>
-                </div>
+            {skills.map((group) => {
+              const key = group.id || group.category;
+              const isActive = activeCategory === key;
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setActiveCategory(key)}
+                  className={`relative pb-2 -mb-[9px] text-sm font-medium transition-colors whitespace-nowrap ${
+                    isActive
+                      ? 'text-white border-b-2 border-[#2A82C9]'
+                      : 'text-[#8DA6BE] hover:text-white'
+                  }`}
+                >
+                  {group.category}
+                </button>
+              );
+            })}
+          </div>
+        </MotionBlock>
 
-                {/* Description de la catégorie */}
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-5 leading-relaxed">
-                  {categoryGroup.description}
+        <div
+          key={activeCategory}
+          className="divide-y divide-[#56B4F5]/16 border-t border-b border-[#56B4F5]/16 animate-panel-switch"
+        >
+          {filteredSkills.map((group) => (
+            <div
+              key={group.id || group.category}
+              className="py-8 sm:py-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12"
+            >
+              <div className="lg:col-span-4">
+                <h3 className="font-display font-bold text-xl text-white">
+                  {group.category}
+                </h3>
+                <p className="text-sm text-[#8DA6BE] mt-2 leading-relaxed">
+                  {group.description}
                 </p>
-
-                {/* Liste des compétences */}
-                <div className="space-y-3 mt-auto">
-                  {hasItems ? (
-                    categoryGroup.items.map((skill, skillIdx) => (
-                      <div
-                        key={skillIdx}
-                        className="flex items-start gap-3 p-3 rounded-xl bg-gray-50/80 dark:bg-gray-800/40 border border-gray-100 dark:border-gray-800/80 hover:bg-gray-100/70 dark:hover:bg-gray-800/70 transition-colors"
-                      >
-                        <CheckCircle2 className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
-                        <div>
-                          <p className="text-sm font-semibold text-gray-900 dark:text-white">
-                            {skill.name}
-                          </p>
-                          {skill.description && (
-                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-relaxed">
-                              {skill.description}
-                            </p>
-                          )}
-                        </div>
-                      </div>
-                    ))
-                  ) : (
-                    <div className="p-4 rounded-xl border border-dashed border-gray-200 dark:border-gray-800 text-xs text-gray-500 dark:text-gray-400 text-center">
-                      Compétences en cours de consolidation.
-                    </div>
-                  )}
-                </div>
-
               </div>
-            );
-          })}
-        </div>
 
+              <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-6">
+                {group.items && group.items.length > 0 ? (
+                  group.items.map((skill) => (
+                    <div
+                      key={skill.name}
+                      className="transition-transform duration-200 hover:translate-x-1"
+                    >
+                      <h4 className="font-display font-semibold text-base text-white">
+                        {skill.name}
+                      </h4>
+                      {skill.description && (
+                        <p className="text-sm text-[#A9BACB] mt-1 leading-relaxed">
+                          {skill.description}
+                        </p>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <p className="text-sm text-[#8DA6BE]">
+                    Compétences en cours de consolidation.
+                  </p>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

@@ -1,79 +1,126 @@
 import React from 'react';
-import { Github, ExternalLink, FolderGit2 } from 'lucide-react';
+import { Github, ExternalLink } from 'lucide-react';
 
-export default function ProjectCard({ project }) {
-  const { title, description, technologies, githubUrl, demoUrl } = project;
+export default function ProjectCard({ project, featured = false }) {
+  const { title, category, period, description, technologies = [], image, githubUrl, demoUrl } =
+    project;
 
-  const hasGithub = Boolean(githubUrl && githubUrl.trim() !== "");
-  const hasDemo = Boolean(demoUrl && demoUrl.trim() !== "");
+  if (featured) {
+    return (
+      <article className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center py-8 sm:py-10 border-t border-b border-[#56B4F5]/16">
+        <div className="lg:col-span-6 overflow-hidden rounded-xl bg-[#0D1622] border border-[#56B4F5]/22 domain-frame group">
+          {image ? (
+            <img
+              src={image}
+              alt={title}
+              loading="lazy"
+              className="w-full aspect-[4/3] object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            />
+          ) : (
+            <div className="w-full aspect-[4/3] bg-[#0F1824] flex items-center justify-center">
+              <span className="font-display font-bold text-2xl text-white/30">{title}</span>
+            </div>
+          )}
+        </div>
 
-  return (
-    <div className="flex flex-col h-full rounded-2xl bg-white dark:bg-dark-card border border-gray-200 dark:border-dark-border p-6 shadow-sm hover:shadow-md hover:border-blue-500/40 transition-all duration-200 group">
-      
-      {/* Haut de carte : Titre et Icône */}
-      <div className="flex items-start justify-between gap-4 mb-3">
-        <div className="flex items-center gap-3">
-          <div className="p-2 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400">
-            <FolderGit2 className="w-5 h-5" />
+        <div className="lg:col-span-6 space-y-5">
+          <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+            <span className="text-[#56B4F5] font-medium">{category || 'Projet'}</span>
+            {period && <span className="text-[#8DA6BE]">{period}</span>}
           </div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
+
+          <h3 className="font-display font-extrabold text-white text-3xl sm:text-4xl tracking-tight leading-tight">
             {title}
           </h3>
+
+          <p className="text-sm sm:text-base text-[#C2D1E0] leading-relaxed">{description}</p>
+
+          {technologies.length > 0 && (
+            <p className="text-xs sm:text-sm font-medium text-[#8DA6BE] pt-1">
+              {technologies.join(' · ')}
+            </p>
+          )}
+
+          <div className="flex flex-wrap items-center gap-4 pt-3">
+            {githubUrl ? (
+              <a
+                href={githubUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-display font-semibold bg-[#2A82C9] text-white hover:bg-[#3898EC] active:scale-[0.98] transition-all"
+              >
+                <Github className="w-4 h-4" />
+                <span>Consulter le dépôt GitHub</span>
+              </a>
+            ) : (
+              <span className="inline-flex items-center gap-2 text-sm text-[#A9BACB] border-b border-[#56B4F5]/35 pb-0.5">
+                <Github className="w-4 h-4 text-[#56B4F5]" />
+                <span>Dépôt GitHub en cours de préparation</span>
+              </span>
+            )}
+
+            {demoUrl && (
+              <a
+                href={demoUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-md text-sm font-display font-semibold bg-white text-[#0A0F16] hover:bg-[#E6F2FC] active:scale-[0.98] transition-all"
+              >
+                <ExternalLink className="w-4 h-4" />
+                <span>Voir en ligne</span>
+              </a>
+            )}
+          </div>
         </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className="flex flex-col border-t border-[#56B4F5]/16 pt-6 pb-8">
+      <div className="flex flex-wrap items-baseline justify-between gap-2 text-xs mb-2">
+        <span className="text-[#56B4F5] font-medium">{category || 'Projet'}</span>
+        {period && <span className="text-[#8DA6BE]">{period}</span>}
       </div>
 
-      {/* Description courte */}
-      <p className="text-sm text-gray-600 dark:text-gray-300 leading-relaxed mb-6 flex-grow">
-        {description}
-      </p>
+      <h3 className="font-display font-bold text-white text-xl sm:text-2xl mb-3">{title}</h3>
 
-      {/* Technologies utilisées (badges) */}
-      {technologies && technologies.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 mb-6">
-          {technologies.map((tech, idx) => (
-            <span
-              key={idx}
-              className="px-2.5 py-1 text-xs font-medium rounded-md bg-gray-100 text-gray-700 dark:bg-gray-800/80 dark:text-gray-300 border border-gray-200/50 dark:border-gray-700/50"
-            >
-              {tech}
-            </span>
-          ))}
-        </div>
+      <p className="text-sm text-[#C2D1E0] leading-relaxed mb-4 flex-grow">{description}</p>
+
+      {technologies.length > 0 && (
+        <p className="text-xs text-[#8DA6BE] mb-5">{technologies.join(' · ')}</p>
       )}
 
-      {/* Boutons d'actions GitHub et Démo */}
-      <div className="flex items-center gap-3 pt-4 border-t border-gray-100 dark:border-gray-800 mt-auto">
-        {hasGithub ? (
+      <div className="flex flex-wrap items-center gap-4">
+        {githubUrl ? (
           <a
             href={githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-gray-900 text-white dark:bg-gray-800 dark:hover:bg-gray-700 hover:bg-gray-800 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#56B4F5] transition-colors underline underline-offset-4 decoration-[#56B4F5]/35 hover:decoration-[#56B4F5]"
           >
-            <Github className="w-3.5 h-3.5" />
-            <span>Code source</span>
+            <Github className="w-4 h-4" />
+            <span>Code source GitHub</span>
           </a>
-        ) : null}
+        ) : (
+          <span className="inline-flex items-center gap-2 text-xs text-[#8DA6BE]">
+            <Github className="w-3.5 h-3.5 text-[#56B4F5]" />
+            <span>Lien GitHub à venir</span>
+          </span>
+        )}
 
-        {hasDemo ? (
+        {demoUrl && (
           <a
             href={demoUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition-colors"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-white hover:text-[#56B4F5] transition-colors underline underline-offset-4 decoration-[#56B4F5]/35 hover:decoration-[#56B4F5]"
           >
-            <ExternalLink className="w-3.5 h-3.5" />
-            <span>Démo en direct</span>
+            <ExternalLink className="w-4 h-4" />
+            <span>Démonstration</span>
           </a>
-        ) : null}
-
-        {!hasGithub && !hasDemo && (
-          <span className="text-xs text-gray-400 italic">
-            Liens non publiés
-          </span>
         )}
       </div>
-
-    </div>
+    </article>
   );
 }
