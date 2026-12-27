@@ -7,14 +7,11 @@ export default function Hero() {
   const { profile } = usePortfolio();
   const { scrollY } = useScrollProgress();
   const [imgSrc, setImgSrc] = useState(profile.photo?.src || '/profile.jpg');
-  const [hasCustomPhoto, setHasCustomPhoto] = useState(
-    Boolean(profile.photo?.src && profile.photo.src.startsWith('data:image/'))
-  );
+  const [hasCustomPhoto, setHasCustomPhoto] = useState(true);
 
   useEffect(() => {
-    const src = profile.photo?.src || '/profile.jpg';
-    setImgSrc(src);
-    setHasCustomPhoto(src.startsWith('data:image/'));
+    setImgSrc(profile.photo?.src || '/profile.jpg');
+    setHasCustomPhoto(true);
   }, [profile.photo?.src]);
 
   const handlePhotoLoad = () => setHasCustomPhoto(true);
